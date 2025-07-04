@@ -1,0 +1,16 @@
+{
+  "student": {
+    "name": "علي",
+    "age": 12,
+    "country": "مصر",
+    "interests": ["الرياضة"],
+    "performance": "جيد",
+    "preferred_time": "14:53",
+    "religious_awareness": "متوسط",
+    "learning_style": "نصي"
+  },
+  "goal": {
+    "content_type": "قصة",
+    "content_name": "قصة الأرنب والسلحفاة"
+  }
+}

@@ -1,28 +1,40 @@
-# PersonalizeBot
+# Student notification generator
 
-AI-powered personalized notification system for educational content delivery.
+A small Flask API that writes short, encouraging Arabic notifications for students on a learning platform. Each one is based on the student's profile and the lesson you want them to open. Built with Google Gemini.
 
-## Features
+## What it adapts to
 
-- **Personalized Notifications**: AI-generated notifications tailored to student profiles
-- **Multi-Language Support**: Arabic and English content generation
-- **Cultural Awareness**: Considers religious and cultural contexts
-- **Educational Focus**: Designed for learning content delivery
+- **Name and interests:** the message greets the student by name and can draw on what they like.
+- **Age:** students under 13 get 2 or 3 emojis, older ones get one.
+- **Learning style:** if the content matches how the student likes to learn, such as a story for a reader, the message says so.
+- **Study time:** if it is the student's preferred time, the message invites them to start now.
+- **Religious awareness:** the wording is more careful when this is set to high.
 
-## Installation
+## Run it
+
+You need Python 3 and a [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
-git clone https://github.com/AliiAssi/personalize-bot.git
-cd personalize-bot
+git clone https://github.com/AliiAssi/student-notification-generator.git
+cd student-notification-generator
+python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
+echo "GENAI_API_KEY=your_key" > .env
 python run.py
 ```
 
-## API Usage
+## Use it
 
-### POST /api/generate-notification
+Send a `POST` request to `/generate-notification`. The repo includes an example body in `api sample.txt`:
 
-**Request:**
+```bash
+curl -X POST http://localhost:5000/generate-notification \
+  -H "Content-Type: application/json" \
+  -d @"api sample.txt"
+```
+
+The body has two parts, and every student field is required:
+
 ```json
 {
   "student": {
@@ -42,62 +54,16 @@ python run.py
 }
 ```
 
-**Response:**
+The answer has this shape:
+
 ```json
-{
-  "message": "Personalized notification message ^_^"
-}
+{ "message": { "notification": "..." } }
 ```
 
-## Student Profile Fields
+## Where things are
 
-- `name`: Student's name
-- `age`: Student's age
-- `country`: Student's country
-- `interests`: Array of interests
-- `performance`: Academic performance level
-- `preferred_time`: Notification time (HH:MM)
-- `religious_awareness`: Religious awareness level
-- `learning_style`: Preferred learning style
-
-## Example Usage
-
-```bash
-curl -X POST http://localhost:5000/api/generate-notification \
-  -H "Content-Type: application/json" \
-  -d @student_data.json
-```
-
-## Project Structure
-
-```
-├── .env
-├── .gitignore
-├── api sample.txt
-├── app/
-│   ├── __init__.py
-│   ├── agents/
-│   │   ├── __init__.py
-│   │   └── notify.py
-│   ├── api/
-│   │   └── v1/
-│   │       ├── __init__.py
-│   │       └── notification_api.py
-│   ├── app.py
-│   ├── clients/
-│   │   ├── __init__.py
-│   │   └── gemini.py
-│   ├── prompts/
-│   │   ├── __init__.py
-│   │   └── personalize.py
-│   ├── routes/
-│   │   └── __init__.py
-│   ├── settings/
-│   │   ├── __init__.py
-│   │   └── gemini_config.py
-│   ├── static/
-│   └── templates/
-├── docs/
-├── requirements.txt
-├── run.py
-```
+| Path | What it is |
+|---|---|
+| `app/prompts/personalize.py` | Builds the Arabic prompt from the profile |
+| `app/settings/gemini_config.py` | Model settings and response schema |
+| `app/api/v1/notification_api.py` | Checks the request and returns the message |
